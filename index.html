@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>2048 Shooter Ultra</title>
+  
+  <!-- SEO Meta Tags -->
+  <meta name="description" content="A production-grade, highly polished 2048 Shooter browser game with physical bouncing, natural block merges, powerups, daily rewards, and stunning visual particle effects.">
+  <meta name="keywords" content="2048, 2048 shooter, bubble shooter, number match, puzzle game, html5 game, canvas game, arcade game">
+  <meta name="author" content="Antigravity Studio">
+
+  <!-- Open Graph / Facebook -->
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="2048 Shooter Endless Ultra">
+  <meta property="og:description" content="Shoot, merge, combo! Experience the ultimate 2048 shooter arcade game with endless gameplay and rich visual effects.">
+  <meta property="og:image" content="assets/icons/icon-512.png">
+
+  <!-- Twitter -->
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="2048 Shooter Endless Ultra">
+  <meta name="twitter:description" content="Shoot, merge, combo! Experience the ultimate 2048 shooter arcade game.">
+  <meta name="twitter:image" content="assets/icons/icon-512.png">
+
+  <!-- PWA Manifest & Theme -->
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#6366f1">
+  <link rel="apple-touch-icon" href="assets/icons/icon-192.png">
+
+  <!-- Stylesheet -->
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div id="app">
+    <!-- Main Render Canvas -->
+    <canvas id="game-canvas"></canvas>
+
+    <!-- UI Overlay Layer -->
+    <div id="ui-overlay">
+
+      <!-- Top HUD Header (Playing Mode) -->
+      <header id="hud-header" class="hud-header glass-panel interactive" style="display: none;">
+        <button id="btn-pause" class="btn btn-glass btn-icon" aria-label="Pause Game">
+          <span>⏸</span>
+        </button>
+
+        <div class="hud-stat-box glass-card">
+          <span class="hud-label" data-i18n="score">SCORE</span>
+          <span id="hud-score-val" class="hud-value highlight">0</span>
+        </div>
+
+        <div class="hud-stat-box glass-card">
+          <span class="hud-label" data-i18n="best">BEST</span>
+          <span id="hud-best-val" class="hud-value">0</span>
+        </div>
+
+        <div class="hud-stat-box glass-card">
+          <span class="hud-label" data-i18n="coins">COINS</span>
+          <span id="hud-coins-val" class="hud-value" style="color: var(--warning);">🪙 0</span>
+        </div>
+      </header>
+
+      <!-- Bottom Powerups Toolbar -->
+      <footer id="powerup-bar" class="powerup-bar glass-panel interactive" style="display: none;">
+        <button id="powerup-bomb" class="powerup-btn" aria-label="Bomb Powerup">
+          <span class="powerup-badge" id="badge-bomb">0</span>
+          <span class="powerup-icon">💣</span>
+          <span class="powerup-name" data-i18n="bomb">BOMB</span>
+        </button>
+
+        <button id="powerup-hammer" class="powerup-btn" aria-label="Hammer Powerup">
+          <span class="powerup-badge" id="badge-hammer">0</span>
+          <span class="powerup-icon">🔨</span>
+          <span class="powerup-name" data-i18n="hammer">HAMMER</span>
+        </button>
+
+        <button id="powerup-undo" class="powerup-btn" aria-label="Undo Powerup">
+          <span class="powerup-badge" id="badge-undo">0</span>
+          <span class="powerup-icon">↩️</span>
+          <span class="powerup-name" data-i18n="undo">UNDO</span>
+        </button>
+
+        <button id="powerup-shuffle" class="powerup-btn" aria-label="Shuffle Powerup">
+          <span class="powerup-badge" id="badge-shuffle">0</span>
+          <span class="powerup-icon">🔀</span>
+          <span class="powerup-name" data-i18n="shuffle">SHUFFLE</span>
+        </button>
+
+        <button id="powerup-freeze" class="powerup-btn" aria-label="Freeze Time Powerup">
+          <span class="powerup-badge" id="badge-freeze">0</span>
+          <span class="powerup-icon">❄️</span>
+          <span class="powerup-name" data-i18n="freeze">FREEZE</span>
+        </button>
+      </footer>
+
+      <!-- Toast Notification Container -->
+      <div id="toast-container"></div>
+    </div>
+
+    <!-- Splash Screen Modal -->
+    <div id="screen-splash" class="modal-overlay active">
+      <div class="modal-container glass-panel">
+        <div class="logo-container">
+          <h1 class="game-title">2048 SHOOTER</h1>
+          <span class="game-subtitle">ENDLESS ULTRA</span>
+        </div>
+
+        <div class="progress-bar-container">
+          <div id="splash-progress-fill" class="progress-bar-fill"></div>
+        </div>
+
+        <p id="splash-status-text" style="color: var(--text-secondary); font-size: 0.9rem;">Initializing Engine...</p>
+      </div>
+    </div>
+
+    <!-- Main Menu Screen -->
+    <div id="screen-main-menu" class="modal-overlay">
+      <div class="modal-container glass-panel">
+        <div class="logo-container">
+          <h1 class="game-title">2048 SHOOTER</h1>
+          <span class="game-subtitle">ULTRA EDITION</span>
+        </div>
+
+        <div class="menu-stack">
+          <button id="btn-continue" class="btn btn-primary" style="display: none;">
+            <span>▶️</span> <span data-i18n="continue">CONTINUE</span>
+          </button>
+
+          <button id="btn-new-game" class="btn btn-primary">
+            <span>🚀</span> <span data-i18n="newGame">NEW GAME</span>
+          </button>
+
+
+          <div style="display: flex; gap: 10px; width: 100%;">
+            <button id="btn-open-stats" class="btn btn-glass" style="flex: 1;" aria-label="Statistics">
+              <span>📊</span> <span data-i18n="stats">STATS</span>
+            </button>
+
+            <button id="btn-open-achievements" class="btn btn-glass" style="flex: 1;" aria-label="Achievements">
+              <span>🏆</span> <span data-i18n="achievements">TROPHIES</span>
+            </button>
+          </div>
+
+          <div style="display: flex; gap: 10px; width: 100%;">
+            <button id="btn-open-themes" class="btn btn-glass" style="flex: 1;" aria-label="Themes">
+              <span>🎨</span> <span data-i18n="themes">THEMES</span>
+            </button>
+
+            <button id="btn-open-settings" class="btn btn-glass" style="flex: 1;" aria-label="Settings">
+              <span>⚙️</span> <span data-i18n="settings">SETTINGS</span>
+            </button>
+          </div>
+
+          <button id="btn-open-about" class="btn btn-glass" style="width: 100%;">
+            <span>ℹ️</span> <span data-i18n="about">ABOUT</span>
+          </button>
+        </div>
+
+        <div style="margin-top: 15px; font-size: 0.8rem; color: var(--text-secondary); text-align: center;">
+          Developed with ❤️ by <strong style="color: var(--text-highlight);">Adarsh Kumar Maurya</strong>
+        </div>
+      </div>
+    </div>
+
+    <!-- Pause Screen -->
+    <div id="screen-pause" class="modal-overlay">
+      <div class="modal-container glass-panel">
+        <h2 class="modal-title" data-i18n="paused">PAUSED</h2>
+        
+        <div class="menu-stack">
+          <button id="btn-resume" class="btn btn-primary">
+            <span>▶️</span> <span data-i18n="resume">RESUME</span>
+          </button>
+
+          <button id="btn-restart-pause" class="btn btn-glass">
+            <span>🔄</span> <span data-i18n="restart">RESTART</span>
+          </button>
+
+          <button id="btn-pause-settings" class="btn btn-glass">
+            <span>⚙️</span> <span data-i18n="settings">SETTINGS</span>
+          </button>
+
+          <button id="btn-pause-about" class="btn btn-glass">
+            <span>ℹ️</span> <span data-i18n="about">ABOUT</span>
+          </button>
+
+          <button id="btn-pause-main-menu" class="btn btn-glass">
+            <span>🏠</span> <span data-i18n="mainMenu">MAIN MENU</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Game Over Screen -->
+    <div id="screen-game-over" class="modal-overlay">
+      <div class="modal-container glass-panel">
+        <h2 class="modal-title" style="color: var(--danger);" data-i18n="gameOver">GAME OVER</h2>
+        
+        <div class="glass-card" style="text-align: center; display: flex; flex-direction: column; gap: 8px;">
+          <div>
+            <span class="hud-label" data-i18n="finalScore">FINAL SCORE</span>
+            <div id="go-score-val" class="hud-value highlight" style="font-size: 2rem;">0</div>
+          </div>
+          <div style="display: flex; justify-content: space-around; margin-top: 10px;">
+            <div>
+              <span class="hud-label" data-i18n="bestScore">BEST SCORE</span>
+              <div id="go-best-val" class="hud-value">0</div>
+            </div>
+            <div>
+              <span class="hud-label" data-i18n="highestTile">HIGHEST TILE</span>
+              <div id="go-tile-val" class="hud-value" style="color: var(--warning);">2048</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="menu-stack">
+          <button id="btn-restart-go" class="btn btn-primary">
+            <span>🔄</span> <span data-i18n="playAgain">PLAY AGAIN</span>
+          </button>
+
+          <button id="btn-go-main-menu" class="btn btn-glass">
+            <span>🏠</span> <span data-i18n="mainMenu">MAIN MENU</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Settings Modal -->
+    <div id="modal-settings" class="modal-overlay">
+      <div class="modal-container glass-panel">
+        <div class="modal-header">
+          <h2 class="modal-title" data-i18n="settings">SETTINGS</h2>
+          <button id="btn-close-settings" class="btn btn-glass btn-icon">✕</button>
+        </div>
+
+        <div class="setting-row">
+          <span class="setting-label" data-i18n="musicVolume">Music Volume</span>
+          <input type="range" id="setting-music" min="0" max="1" step="0.05" value="0.7">
+        </div>
+
+        <div class="setting-row">
+          <span class="setting-label" data-i18n="sfxVolume">Effects Volume</span>
+          <input type="range" id="setting-sfx" min="0" max="1" step="0.05" value="0.8">
+        </div>
+
+        <div class="setting-row">
+          <span class="setting-label" data-i18n="vibration">Haptic Vibration</span>
+          <label class="switch">
+            <input type="checkbox" id="setting-vibration" checked>
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="setting-row">
+          <span class="setting-label" data-i18n="darkMode">Dark Mode</span>
+          <label class="switch">
+            <input type="checkbox" id="setting-dark-mode" checked>
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="setting-row">
+          <span class="setting-label" data-i18n="reducedMotion">Reduced Motion</span>
+          <label class="switch">
+            <input type="checkbox" id="setting-reduced-motion">
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <button id="btn-reset-data" class="btn btn-glass" style="color: var(--danger); border-color: var(--danger);">
+          <span>⚠️</span> <span data-i18n="resetData">RESET PROGRESS</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Statistics Modal -->
+    <div id="modal-stats" class="modal-overlay">
+      <div class="modal-container glass-panel">
+        <div class="modal-header">
+          <h2 class="modal-title" data-i18n="stats">STATISTICS</h2>
+          <button id="btn-close-stats" class="btn btn-glass btn-icon">✕</button>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-card glass-card">
+            <span class="hud-label" data-i18n="gamesPlayed">GAMES PLAYED</span>
+            <span id="stat-games-played" class="hud-value">0</span>
+          </div>
+
+          <div class="stat-card glass-card">
+            <span class="hud-label" data-i18n="highestTile">HIGHEST TILE</span>
+            <span id="stat-highest-tile" class="hud-value highlight">2048</span>
+          </div>
+
+          <div class="stat-card glass-card">
+            <span class="hud-label" data-i18n="totalMerges">TOTAL MERGES</span>
+            <span id="stat-total-merges" class="hud-value">0</span>
+          </div>
+
+          <div class="stat-card glass-card">
+            <span class="hud-label" data-i18n="longestCombo">BEST COMBO</span>
+            <span id="stat-longest-combo" class="hud-value">0x</span>
+          </div>
+
+          <div class="stat-card glass-card">
+            <span class="hud-label" data-i18n="playTime">PLAY TIME</span>
+            <span id="stat-play-time" class="hud-value">0m</span>
+          </div>
+
+          <div class="stat-card glass-card">
+            <span class="hud-label" data-i18n="powerupsUsed">POWERUPS USED</span>
+            <span id="stat-powerups-used" class="hud-value">0</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Achievements Modal -->
+    <div id="modal-achievements" class="modal-overlay">
+      <div class="modal-container glass-panel">
+        <div class="modal-header">
+          <h2 class="modal-title" data-i18n="achievements">ACHIEVEMENTS</h2>
+          <button id="btn-close-achievements" class="btn btn-glass btn-icon">✕</button>
+        </div>
+
+        <div id="achievements-container" class="achievements-list">
+          <!-- Dynamically Generated Achievement Cards -->
+        </div>
+      </div>
+    </div>
+
+    <!-- Themes Modal -->
+    <div id="modal-themes" class="modal-overlay">
+      <div class="modal-container glass-panel">
+        <div class="modal-header">
+          <h2 class="modal-title" data-i18n="themes">THEMES</h2>
+          <button id="btn-close-themes" class="btn btn-glass btn-icon">✕</button>
+        </div>
+
+        <div id="themes-container" class="themes-grid">
+          <!-- Dynamically Generated Theme Cards -->
+        </div>
+      </div>
+    </div>
+
+    <!-- About / Developer Modal -->
+    <div id="modal-about" class="modal-overlay">
+      <div class="modal-container glass-panel" style="text-align: center;">
+        <div class="modal-header">
+          <h2 class="modal-title" data-i18n="aboutTitle">ABOUT GAME</h2>
+          <button id="btn-close-about" class="btn btn-glass btn-icon">✕</button>
+        </div>
+
+        <div class="glass-card" style="display: flex; flex-direction: column; align-items: center; gap: 12px; margin-top: 10px;">
+          <div style="font-size: 3rem; background: var(--accent-gradient); border-radius: 50%; width: 80px; height: 80px; display: flex; align-items: center; justify-content: center; box-shadow: var(--shadow-glow);">
+            👨‍💻
+          </div>
+          <h3 style="font-size: 1.5rem; font-weight: 900; color: var(--text-primary);">Adarsh Kumar Maurya</h3>
+          <span style="font-size: 0.85rem; font-weight: 800; color: var(--accent-primary); letter-spacing: 1.5px; text-transform: uppercase;">Developer</span>
+          
+          <p style="font-size: 0.92rem; color: var(--text-secondary); line-height: 1.6; margin-top: 6px;">
+            Welcome to <strong>2048 Shooter Endless Ultra</strong>! Designed and developed to deliver a smooth, engaging, and addictive arcade puzzle experience. Aim, shoot, and merge numbered blocks to challenge your high score, customize your visual themes, and master powerful gameplay boosts.
+          </p>
+
+          <div style="width: 100%; height: 1px; background: var(--border-glass); margin: 6px 0;"></div>
+
+          <div style="font-size: 0.85rem; color: var(--text-primary); font-weight: 600;">
+            Thank you for playing and enjoy the game! 🚀
+          </div>
+        </div>
+
+        <div style="font-size: 0.8rem; color: var(--text-secondary); margin-top: 10px;">
+          Developed with ❤️ by <strong>Adarsh Kumar Maurya</strong>
+        </div>
+      </div>
+    </div>
+
+
+  </div>
+
+  <!-- Entry Script (ES Modules) -->
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
